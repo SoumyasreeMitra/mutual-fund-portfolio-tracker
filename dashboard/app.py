@@ -29,24 +29,18 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- DB CONNECTION ----------------
-@st.cache_resource
-def get_connection():
-    return mysql.connector.connect(
+# ---------------- DB QUERY FUNCTION ----------------
+def run_query(query, params=None):
+    conn = mysql.connector.connect(
         host="localhost",
         user="root",
         password="Soumyasree2927",
-        database="mf_project",
-        autocommit=True
+        database="mf_project"
     )
 
-def run_query(query, params=None):
-    conn = get_connection()
-    if not conn.is_connected():
-        conn.reconnect()
-    return pd.read_sql(query, conn, params=params)
-
-conn = get_connection()
+    df = pd.read_sql(query, conn, params=params)
+    conn.close()
+    return df
 
 # ---------------- TITLE ----------------
 st.title("📊 Mutual Fund Portfolio Tracker")
@@ -89,7 +83,15 @@ if st.button("🚀 Invest", use_container_width=True):
             nav = df.iloc[0]['nav']
             units = investment / nav
 
+            conn = mysql.connector.connect(
+                host="localhost",
+                user="root",
+                password="Soumyasree2927",
+                database="mf_project"
+            )
+
             cursor = conn.cursor()
+
             cursor.execute("""
                 INSERT INTO portfolio 
                 (scheme_name, investment_amount, purchase_nav, units, date_added)
@@ -98,6 +100,7 @@ if st.button("🚀 Invest", use_container_width=True):
 
             conn.commit()
             cursor.close()
+            conn.close()
 
             st.success(f"✅ Invested in {scheme}")
 
@@ -196,8 +199,19 @@ ids = portfolio_df['id'].unique() if not portfolio_df.empty else []
 delete_id = st.selectbox("Select ID to delete", ids)
 
 if st.button("Delete", use_container_width=True):
+    conn = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="Soumyasree2927",
+        database="mf_project"
+    )
+
     cursor = conn.cursor()
+
     cursor.execute("DELETE FROM portfolio WHERE id = %s", (delete_id,))
     conn.commit()
+
     cursor.close()
+    conn.close()
+
     st.success("Deleted successfully!")
