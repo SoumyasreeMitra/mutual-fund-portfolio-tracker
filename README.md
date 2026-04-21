@@ -1,9 +1,3 @@
-Good — this is the part recruiters actually read.
-We’ll make your README **clean, structured, and impressive without fluff**.
-
-Copy this directly into your `README.md` 👇
-
----
 
 # 📊 Mutual Fund Portfolio Tracker
 
